@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f9e7ee"><title>Моя бібліотека</title>
+<style>
+:root{--bg:#fff5f8;--card:#fffafb;--ink:#4a343d;--muted:#9b7f89;--line:#efd6df;--a:#d98ca8;--soft:#fbe4ec;--danger:#c56c83}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(180deg,#fff1f6,#fff9fb 60%,#fff5f8);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text",Arial,sans-serif}
+main{max-width:760px;margin:auto;padding:env(safe-area-inset-top) 17px 40px}header{padding:28px 2px 16px}.eyebrow{text-transform:uppercase;letter-spacing:.08em;font-size:12px;color:var(--muted)}h1{font-size:31px;margin:5px 0 5px}.sub{color:var(--muted);font-size:14px}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0 15px}.stat{background:rgba(255,255,255,.82);border:1px solid var(--line);border-radius:17px;padding:13px 15px;box-shadow:0 5px 17px #9650690d}.num{font-size:25px;font-weight:750}.label{font-size:13px;color:var(--muted);margin-top:2px}
+.controls{display:flex;gap:8px;align-items:center;margin:10px 0}.search{flex:1;padding:13px 15px;border:1px solid var(--line);border-radius:15px;background:#fff;font-size:16px;color:var(--ink);outline:0}.filter{border:1px solid var(--line);background:#fff;border-radius:15px;padding:12px 10px;color:var(--ink);font-size:14px}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:13px;margin-top:15px}.book{background:rgba(255,250,252,.95);border:1px solid var(--line);border-radius:19px;padding:10px;box-shadow:0 7px 20px #96506912}.cover{aspect-ratio:2/3;background:var(--soft);border-radius:12px;overflow:hidden;display:flex;align-items:center;justify-content:center;font-size:31px;color:#d28ca7}.cover img{width:100%;height:100%;object-fit:cover}.title{font-weight:700;font-size:16px;line-height:1.2;margin-top:9px}.author{font-size:13px;color:var(--muted);margin-top:4px;min-height:16px}.stars{margin-top:7px;letter-spacing:1px;font-size:15px;color:#d99aaf}.status{font-size:12px;color:#c27997;margin-top:5px}.actions{display:flex;gap:6px;margin-top:9px;flex-wrap:wrap}.small{flex:1;border:1px solid var(--line);background:#fff;border-radius:10px;padding:7px 4px;color:var(--ink);font-size:12px}.small.danger{color:var(--danger)}
+.empty{text-align:center;color:var(--muted);padding:50px 10px}.fab{position:fixed;right:20px;bottom:calc(20px + env(safe-area-inset-bottom));width:58px;height:58px;border:0;border-radius:50%;background:var(--a);color:#fff;font-size:30px;box-shadow:0 9px 25px #d98ca855;z-index:5}
+.fab.secondary{right:90px;width:50px;height:50px;font-size:21px;background:#fff;color:var(--a);border:1px solid var(--a);box-shadow:0 9px 20px #96506925}
+.hint{font-size:12px;color:var(--muted);margin-top:5px;line-height:1.4}
+.field textarea{width:100%;padding:12px;border:1px solid var(--line);border-radius:12px;background:#fff;font-size:15px;color:var(--ink);font-family:inherit;resize:vertical;min-height:120px}
+.bulk-summary{font-size:13px;color:var(--muted);margin-top:8px}
+dialog{border:0;border-radius:24px;width:min(93%,450px);padding:0;background:#fffafb;color:var(--ink);box-shadow:0 20px 70px #642d4140}dialog::backdrop{background:#4a343d55}.modal{padding:22px}.modal h2{margin:0 0 15px}.field{margin:10px 0}.field label{display:block;color:var(--muted);font-size:13px;margin-bottom:5px}.field input,.field select{width:100%;padding:12px;border:1px solid var(--line);border-radius:12px;background:#fff;font-size:16px;color:var(--ink)}.rating{display:flex;gap:5px;margin-top:4px}.star{font-size:27px;border:0;background:transparent;color:#e5c0cc;padding:0}.star.on{color:#d78aa4}.modal-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:18px}.cancel,.save{border-radius:13px;padding:11px 15px;font-size:14px}.cancel{border:1px solid var(--line);background:#fff}.save{border:1px solid var(--a);background:var(--a);color:#fff}
+@media(min-width:620px){.grid{grid-template-columns:repeat(4,1fr)}.stats{grid-template-columns:1fr 1fr}.stat{padding:14px}}
+</style></head>
+<body><main>
+<header><div class="eyebrow">твоя книжкова поличка</div><h1>Моя бібліотека 🌷</h1><div class="sub">Усі твої книги — в одному затишному місці.</div></header>
+<section class="stats"><div class="stat"><div class="num" id="total">0</div><div class="label">усього книг</div></div><div class="stat"><div class="num" id="readCount">0</div><div class="label">прочитано</div></div></section>
+<div class="controls"><input id="search" class="search" placeholder="Пошук книги або автора…"><select id="filter" class="filter"><option value="all">Усі книги</option><option value="read">Прочитані</option><option value="unread">Не прочитані</option></select></div>
+<div id="grid" class="grid"></div><div id="empty" class="empty">Тут поки порожньо 🌸<br>Натисни «+» і додай першу книгу.</div>
+</main><button class="fab secondary" id="openBulk" title="Додати кілька книг">⇪</button><button class="fab" id="open">+</button>
+<dialog id="dlg"><form class="modal" method="dialog" id="form"><h2 id="modalTitle">Додати книгу 📖</h2>
+<div class="field"><label>Назва книги</label><input id="title" required></div><div class="field"><label>Автор</label><input id="author"></div>
+<div class="field"><label>Обкладинка</label><input id="cover" type="file" accept="image/*"></div>
+<div class="field"><label>Статус</label><select id="status"><option value="unread">Не прочитана</option><option value="read">Прочитана</option></select></div>
+<div class="field"><label>Оцінка</label><div class="rating" id="rating"></div></div>
+<div class="modal-actions"><button type="button" class="cancel" id="cancel">Скасувати</button><button type="submit" class="save">Зберегти</button></div>
+</form></dialog>
+<dialog id="bulkDlg"><form class="modal" method="dialog" id="bulkForm"><h2>Додати кілька книг 📚</h2>
+<div class="field"><label>Список книг</label><textarea id="bulkText" placeholder="Кобзар - Тарас Шевченко&#10;Лісова пісня - Леся Українка&#10;Тіні забутих предків"></textarea>
+<div class="hint">По одній книзі на рядок. Формат: <b>Назва – Автор</b> (автора можна не вказувати).</div></div>
+<div class="field"><label>Обкладинки (необов'язково, можна вибрати кілька файлів одразу)</label><input id="bulkCovers" type="file" accept="image/*" multiple>
+<div class="hint">Обкладинки призначаються по порядку: перше фото — першій книзі зі списку, і так далі. Якщо список порожній, а фото вибрані — з кожного фото створиться окрема книга (назва — з імені файлу).</div></div>
+<div class="bulk-summary" id="bulkSummary"></div>
+<div class="modal-actions"><button type="button" class="cancel" id="bulkCancel">Скасувати</button><button type="submit" class="save">Додати всі</button></div>
+</form></dialog>
+<script>
+const KEY="my-library-pink-v3";let books=JSON.parse(localStorage.getItem(KEY)||"[]"),editing=null,rating=0;
+const $=x=>document.getElementById(x);function persist(){localStorage.setItem(KEY,JSON.stringify(books))}
+function esc(s){return String(s||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"}[c]))}
+function stars(n){return "★★★★★".split("").map((s,i)=>i<n?"★":"☆").join("")}
+function renderStars(){ratingEl.innerHTML="";for(let i=1;i<=5;i++){let b=document.createElement("button");b.type="button";b.className="star "+(i<=rating?"on":"");b.textContent="★";b.onclick=()=>{rating=i;renderStars()};ratingEl.appendChild(b)}}
+const ratingEl=$("rating");
+function render(){
+ const q=$("search").value.toLowerCase().trim(),f=$("filter").value;
+ const list=books.filter(b=>(f==="all"||b.status===f)&&((b.title+" "+(b.author||"")).toLowerCase().includes(q)));
+ $("total").textContent=books.length;$("readCount").textContent=books.filter(b=>b.status==="read").length;
+ $("grid").innerHTML=list.map(b=>`<article class="book"><div class="cover">${b.cover?`<img src="${b.cover}" alt="">`:"📖"}</div><div class="title">${esc(b.title)}</div><div class="author">${esc(b.author)||"Автор невідомий"}</div><div class="stars">${b.rating?stars(b.rating):"☆☆☆☆☆"}</div><div class="status">${b.status==="read"?"✓ Прочитана":"○ Не прочитана"}</div><div class="actions"><button class="small" onclick="toggleStatus('${b.id}')">${b.status==="read"?"↩️ Непрочитана":"✓ Позначити прочитаною"}</button><button class="small" onclick="editBook('${b.id}')">Редагувати</button><button class="small danger" onclick="deleteBook('${b.id}')">Видалити</button></div></article>`).join("");
+ $("empty").style.display=list.length?"none":"block";
+}
+function reset(){editing=null;rating=0;$("modalTitle").textContent="Додати книгу 📖";$("title").value="";$("author").value="";$("cover").value="";$("status").value="unread";renderStars()}
+window.editBook=id=>{let b=books.find(x=>x.id===id);if(!b)return;editing=id;rating=b.rating||0;$("modalTitle").textContent="Редагувати книгу ✨";$("title").value=b.title;$("author").value=b.author||"";$("status").value=b.status;$("cover").value="";renderStars();$("dlg").showModal()}
+window.toggleStatus=id=>{let b=books.find(x=>x.id===id);if(!b)return;b.status=b.status==="read"?"unread":"read";persist();render()};window.deleteBook=id=>{if(confirm("Видалити цю книгу з бібліотеки?")){books=books.filter(x=>x.id!==id);persist();render()}}
+$("open").onclick=()=>{reset();$("dlg").showModal();$("title").focus()};$("cancel").onclick=()=>$("dlg").close();
+$("filter").onchange=render;$("search").oninput=render;
+
+function parseBulkLines(){
+ return $("bulkText").value.split("\n").map(l=>l.trim()).filter(Boolean).map(line=>{
+  let parts=line.split(/\s+[-–—]\s+/);
+  let title=parts[0].trim();
+  let author=parts.length>1?parts.slice(1).join(" - ").trim():"";
+  return {title,author};
+ });
+}
+function fileBaseName(name){
+ return name.replace(/\.[^.]+$/,"").replace(/[_-]+/g," ").trim();
+}
+function fileToDataURL(file){return new Promise(r=>{let fr=new FileReader();fr.onload=()=>r(fr.result);fr.readAsDataURL(file)})}
+function updateBulkSummary(){
+ let lines=parseBulkLines(),files=$("bulkCovers").files.length;
+ let n=Math.max(lines.length,files);
+ $("bulkSummary").textContent=n?`Буде додано книг: ${n}`:"";
+}
+$("bulkText").oninput=updateBulkSummary;$("bulkCovers").onchange=updateBulkSummary;
+$("openBulk").onclick=()=>{$("bulkText").value="";$("bulkCovers").value="";$("bulkSummary").textContent="";$("bulkDlg").showModal()};
+$("bulkCancel").onclick=()=>$("bulkDlg").close();
+$("bulkForm").onsubmit=async e=>{
+ e.preventDefault();
+ let lines=parseBulkLines(),files=Array.from($("bulkCovers").files);
+ if(!lines.length&&!files.length){$("bulkDlg").close();return}
+ let covers=await Promise.all(files.map(fileToDataURL));
+ let count=Math.max(lines.length,files.length);
+ for(let i=0;i<count;i++){
+  let entry=lines[i]||{title:files[i]?fileBaseName(files[i].name):"Без назви",author:""};
+  books.push({id:crypto.randomUUID(),title:entry.title,author:entry.author,status:"unread",rating:0,cover:covers[i]||""});
+ }
+ persist();$("bulkDlg").close();render();
+};
+$("form").onsubmit=async e=>{e.preventDefault();let title=$("title").value.trim();if(!title)return;let b=editing?books.find(x=>x.id===editing):{id:crypto.randomUUID(),cover:""};b.title=title;b.author=$("author").value.trim();b.status=$("status").value;b.rating=rating;
+let file=$("cover").files[0];if(file)b.cover=await new Promise(r=>{let fr=new FileReader();fr.onload=()=>r(fr.result);fr.readAsDataURL(file)});
+if(!editing)books.push(b);persist();$("dlg").close();render()};
+renderStars();render();
+</script></body></html>

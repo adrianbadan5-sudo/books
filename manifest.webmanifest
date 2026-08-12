@@ -1,0 +1,9 @@
+{
+  "name": "Моя бібліотека",
+  "short_name": "Бібліотека",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#fff5f8",
+  "theme_color": "#f9e7ee",
+  "lang": "uk"
+}
